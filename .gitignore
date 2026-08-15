@@ -1,0 +1,24 @@
+# Datasets, Checkpoints, and Generated Results
+data/
+checkpoints/
+results/
+*.npy
+*.pth
+*.pt
+Test_NoisyLR.zip
+semiconductor-image-restoration/
+
+# Python Bytecode & Environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+ENV/
+
+# IDE & Config Folders
+.vscode/
+.idea/
+.streamlit/
+*.log
