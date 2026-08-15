@@ -3,6 +3,7 @@ data/
 checkpoints/
 results/
 *.npy
+!app/sample_data/*.npy
 *.pth
 *.pt
 Test_NoisyLR.zip

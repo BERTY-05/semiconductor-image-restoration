@@ -22,7 +22,7 @@ import torch.nn as nn
 import streamlit as st
 
 # ---------------------------------------------------------------------------
-# Resolve project root & imports
+# Resolve project root & imports using Path(__file__)
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).resolve().parent
 SRC_DIR = PROJECT_ROOT / "src"
@@ -30,6 +30,9 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from improved_model import ImprovedRestorationNet
+
+# Sample directory for deployment
+SAMPLE_DIR = PROJECT_ROOT / "app" / "sample_data"
 
 # ---------------------------------------------------------------------------
 # Streamlit Page Config
@@ -128,11 +131,11 @@ st.markdown('<div class="sub-header">AI-powered restoration of degraded semicond
 # ---------------------------------------------------------------------------
 # Section 1: Upload or Select Sample
 # ---------------------------------------------------------------------------
-st.markdown("### 1. Upload Degraded Image (.npy)")
+st.markdown("### 1. Select or Upload Degraded Image (.npy)")
 
 input_method = st.radio(
     "Choose Input Method:",
-    options=["Upload .npy File", "Select Sample Test Image"],
+    options=["Select Sample Test Image", "Upload .npy File"],
     horizontal=True
 )
 
@@ -157,22 +160,21 @@ if input_method == "Upload .npy File":
             st.error(f"Failed to load .npy file: {e}")
             st.stop()
 
-else:  # Pre-loaded Sample
-    sample_dir = PROJECT_ROOT / "data" / "test" / "NoisyLR"
-    sample_files = sorted(list(sample_dir.glob("*.npy"))) if sample_dir.exists() else []
+else:  # Pre-loaded Sample from app/sample_data/
+    sample_files = sorted(list(SAMPLE_DIR.glob("*.npy"))) if SAMPLE_DIR.exists() else []
 
     if sample_files:
-        sample_options = [f.name for f in sample_files[:20]]  # top 20 sample choices
-        selected_sample_name = st.selectbox("Choose a test sample:", sample_options)
+        sample_options = [f.name for f in sample_files]
+        selected_sample_name = st.selectbox("Choose a pre-loaded sample image:", sample_options)
         filename_label = selected_sample_name
-        sample_path = sample_dir / selected_sample_name
+        sample_path = SAMPLE_DIR / selected_sample_name
         try:
             input_array = np.load(sample_path)
         except Exception as e:
             st.error(f"Error loading sample file: {e}")
             st.stop()
     else:
-        st.warning("Pre-loaded test directory not found. Please upload a file manually.")
+        st.warning("Pre-loaded sample directory not found. Please upload a file manually.")
 
 # ---------------------------------------------------------------------------
 # Section 2: Input Validation & Preview
